@@ -61,6 +61,17 @@ const obtenerHorariosDisponibles = (fechaSeleccionada: Date | undefined, barbero
             });
         }
     }
+    // --- NUEVO: Filtro para Bruno (Martes a la mañana bloqueado) ---
+    if (barberoSeleccionado?.id === "c264d163-c089-475f-baa8-40b88fcaa36c") {
+        // Si hay fecha seleccionada y es martes (2)
+        if (fechaSeleccionada && fechaSeleccionada.getDay() === 2) {
+            horariosParaMostrar = horariosParaMostrar.filter(hora => {
+                const [horas] = hora.split(':').map(Number);
+                // Le dejamos solo los turnos de la tarde (17:00 en adelante)
+                return horas >= 17; 
+            });
+        }
+    }
 
     const ahora = new Date();
     
