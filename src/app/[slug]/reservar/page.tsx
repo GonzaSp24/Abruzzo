@@ -41,35 +41,38 @@ const obtenerHorariosDisponibles = (fechaSeleccionada: Date | undefined, barbero
     if (!fechaSeleccionada) return horariosBase;
 
     let horariosParaMostrar = [...horariosBase];
-    // --- sacar despues del viernes ---
     const fechaString = format(fechaSeleccionada, 'yyyy-MM-dd');
-    if (fechaString === '2026-07-03') {
+
+    // --- Fiestas: 24 y 31 de diciembre (9:30 a 14:00 de corrido para ambos) ---
+    const esFiesta = fechaString === '2026-12-24' || fechaString === '2026-12-31';
+
+    if (esFiesta) {
         horariosParaMostrar = [
-            // Mañana normal
-            "10:00", "10:30", "11:00", "11:30", "12:00", "12:30",
-            // Tarde especial por el partido
-            "15:00", "15:30", "16:00", "16:30", "17:00", "17:30"
-        ];  
-    }
-    /// Si el barbero es Agustín
-    if (barberoSeleccionado?.id === "a23bb92e-17c4-479b-a1b2-016f809d5c84") {
-        // Si hay fecha seleccionada y NO es sábado (6)
-        if (fechaSeleccionada && fechaSeleccionada.getDay() !== 6 && fechaString !== '2026-07-03') {
-            horariosParaMostrar = horariosParaMostrar.filter(hora => {
-                const [horas] = hora.split(':').map(Number);
-                return horas >= 17;
-            });
+            "09:30", "10:00", "10:30", "11:00", "11:30",
+            "12:00", "12:30", "13:00", "13:30", "14:00"
+        ];
+    } else {
+        // Si el barbero es Agustín
+        if (barberoSeleccionado?.id === "a23bb92e-17c4-479b-a1b2-016f809d5c84") {
+            // Si hay fecha seleccionada y NO es sábado (6)
+            if (fechaSeleccionada.getDay() !== 6) {
+                horariosParaMostrar = horariosParaMostrar.filter(hora => {
+                    const [horas] = hora.split(':').map(Number);
+                    return horas >= 17;
+                });
+            }
         }
-    }
-    // --- NUEVO: Filtro para Bruno (Martes a la mañana bloqueado) ---
-    if (barberoSeleccionado?.id === "c264d163-c089-475f-baa8-40b88fcaa36c") {
-        // Si hay fecha seleccionada y es martes (2)
-        if (fechaSeleccionada && fechaSeleccionada.getDay() === 2) {
-            horariosParaMostrar = horariosParaMostrar.filter(hora => {
-                const [horas] = hora.split(':').map(Number);
-                // Le dejamos solo los turnos de la tarde (17:00 en adelante)
-                return horas >= 17; 
-            });
+
+        // Filtro para Bruno (Martes a la mañana bloqueado)
+        if (barberoSeleccionado?.id === "c264d163-c089-475f-baa8-40b88fcaa36c") {
+            // Si hay fecha seleccionada y es martes (2)
+            if (fechaSeleccionada.getDay() === 2) {
+                horariosParaMostrar = horariosParaMostrar.filter(hora => {
+                    const [horas] = hora.split(':').map(Number);
+                    // Le dejamos solo los turnos de la tarde (17:00 en adelante)
+                    return horas >= 17; 
+                });
+            }
         }
     }
 
